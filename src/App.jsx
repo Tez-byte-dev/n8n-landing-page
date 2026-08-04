@@ -22,10 +22,15 @@ const WEBHOOK_URL = 'https://n8n.automationarchitecthq.com/webhook/lead-capture'
 const AUDIT_LINK =
   'mailto:audit+lp@automationarchitecthq.com?subject=Free%20n8n%20audit'
 
-/* Remaining free audit spots. Set to 0 and the offer block automatically
-   switches to the paid tier. MONETIZATION-OFFERS.md §6b — three free audits
-   first, then $97–197. */
-const FREE_AUDIT_SPOTS = 3
+/* Remaining free audit spots — served live from n8n so the number can be
+   changed without a code deploy.
+
+   To update it: n8n → AUDIT SPOTS workflow → Respond to Webhook node →
+   change the number in the response body → Publish. Takes 30 seconds.
+
+   Set it to 0 and the offer block switches itself to the paid tier.
+   MONETIZATION-OFFERS.md §6b — three free audits first, then $97–197. */
+const SPOTS_URL = 'https://n8n.automationarchitecthq.com/webhook/audit-spots'
 
 /* --------------------------------------------------------------------------
    Scroll reveal. Elements start slightly low and faded, settle when they enter
@@ -272,7 +277,30 @@ function EmailForm({ compact = false }) {
 -------------------------------------------------------------------------- */
 
 function PostSignupOffer() {
-  const spotsLeft = FREE_AUDIT_SPOTS > 0
+  /* null = not loaded yet or unreachable. We deliberately do NOT fall back to
+     a hardcoded number: claiming "3 spots" when the real answer might be 0 is
+     the kind of small untruth this whole page is positioned against. If we
+     can't confirm the count, we show the offer without one. */
+  const [spots, setSpots] = useState(null)
+
+  useEffect(() => {
+    let cancelled = false
+    fetch(SPOTS_URL)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!cancelled && d && typeof d.spots === 'number') setSpots(d.spots)
+      })
+      .catch(() => {
+        // Silent to the visitor, loud in the console. An unreachable count
+        // shouldn't break the page — but it shouldn't vanish either.
+        console.error('Could not fetch audit spots from', SPOTS_URL)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const spotsLeft = spots === null || spots > 0
 
   return (
     <div role="status" className="text-left">
@@ -301,7 +329,11 @@ function PostSignupOffer() {
         {spotsLeft ? (
           <>
             <span className="text-[13px] font-semibold uppercase tracking-[0.16em] text-cx-accent">
-              {FREE_AUDIT_SPOTS} spots · free
+              {spots === null
+                ? 'Free'
+                : spots === 1
+                  ? '1 spot left · free'
+                  : `${spots} spots left · free`}
             </span>
 
             <h3 className="mt-4 font-display text-[24px] font-extrabold tracking-[-0.03em] text-cx-text">
