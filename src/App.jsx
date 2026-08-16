@@ -759,6 +759,97 @@ export default function App() {
         </section>
       </main>
 
+      {/* ---------------- IDENTITY ----------------
+         Added 16 Aug 2026, after Google Safe Browsing flagged this domain for
+         "deceptive pages" with no sample URL given.
+
+         The page asked strangers for an email address and never said who was
+         asking. That is the shape of a phishing page whatever the intent, and
+         it is the cheapest signal to fix: a real name, a real place, two ways
+         to reach a human, and a plain statement of what happens to the address.
+
+         The last line is deliberate. If someone lands on a page on this domain
+         that does ask for a password or a card, they should already know it
+         isn't us. */}
+      <footer className="border-t border-cx-border px-6 pb-24 pt-16 sm:pb-16">
+        <div className="mx-auto max-w-[900px]">
+          <AccentBar className="mb-8" />
+
+          <div className="grid gap-10 sm:grid-cols-[1.2fr_1fr]">
+            <div>
+              <p className="text-[17px] font-bold text-cx-text">
+                The Automation Architect
+              </p>
+              <p className="mt-2 text-[15px] leading-relaxed text-cx-muted">
+                Run by John, an automation engineer based in Nyeri, Kenya. I build
+                and self-host n8n systems for agencies and businesses, and I have
+                been doing it under this name since 2025.
+              </p>
+
+              <p className="mt-6 text-[15px] leading-relaxed text-cx-muted">
+                Give me your email and you get the error-handling pack, plus the
+                occasional note when I publish something. Nothing else. I do not
+                sell or share the address, and every email has a one-click
+                unsubscribe.
+              </p>
+            </div>
+
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-cx-muted">
+                Contact a human
+              </p>
+              <ul className="mt-4 grid gap-3 text-[15px]">
+                <li>
+                  <a
+                    className="text-cx-text underline decoration-cx-accent/50 underline-offset-4 hover:text-cx-accent"
+                    href="mailto:hello@automationarchitecthq.com"
+                  >
+                    hello@automationarchitecthq.com
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className="text-cx-text underline decoration-cx-accent/50 underline-offset-4 hover:text-cx-accent"
+                    href="https://wa.me/254717252826"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    WhatsApp +254 717 252 826
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className="text-cx-text underline decoration-cx-accent/50 underline-offset-4 hover:text-cx-accent"
+                    href="https://hire.automationarchitecthq.com"
+                  >
+                    hire.automationarchitecthq.com
+                  </a>
+                </li>
+                <li>
+                  <a
+                    className="text-cx-text underline decoration-cx-accent/50 underline-offset-4 hover:text-cx-accent"
+                    href="https://kenya.automationarchitecthq.com"
+                  >
+                    kenya.automationarchitecthq.com
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <p className="mt-12 border-t border-cx-border pt-6 text-[13px] leading-relaxed text-cx-muted">
+            This site asks for one thing: an email address. It will never ask you
+            for a password, a card number or a payment, and it has nothing to
+            download or install. If a page claiming to be us asks for any of
+            those, it is not us — tell me at the address above.
+          </p>
+
+          <p className="mt-4 text-[13px] text-cx-muted">
+            © {new Date().getFullYear()} The Automation Architect · Nyeri, Kenya
+          </p>
+        </div>
+      </footer>
+
       <StickyBar onCta={scrollToCta} />
     </div>
   )
