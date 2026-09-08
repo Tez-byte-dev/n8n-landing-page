@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import proofImage from '/proof-error-workflow.png'
+import { submitOrHandOff, fetchOrNull } from './leadFallback'
 
 /* ===========================================================================
    REPLACE THIS with your n8n Production webhook URL before deploying.
@@ -172,6 +173,9 @@ function EmailForm({ compact = false }) {
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
+  // Set when the webhook cannot be reached. This page's whole argument is that
+  // silent failures cost you money — so it must not fail silently itself.
+  const [handOff, setHandOff] = useState(null)
 
   const valid = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
 
@@ -183,45 +187,63 @@ function EmailForm({ compact = false }) {
       setError('That email address does not look right.')
       return
     }
-    if (WEBHOOK_URL.includes('REPLACE_WITH')) {
-      setError('The webhook URL has not been set yet. See README.md.')
-      return
-    }
-    // Catches the most likely deploy mistake: shipping with a localhost webhook.
-    if (
-      WEBHOOK_URL.includes('localhost') &&
-      window.location.hostname !== 'localhost'
-    ) {
-      setError('This form is not connected yet. Please try again later.')
-      console.error(
-        'WEBHOOK_URL still points at localhost but the site is deployed. ' +
-          'Set a publicly reachable n8n URL in src/App.jsx.',
-      )
-      return
-    }
 
     setStatus('sending')
-    try {
-      const res = await fetch(WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: email.trim().toLowerCase(),
-          source: 'landing-page',
-          submittedAt: new Date().toISOString(),
-        }),
-      })
-      if (!res.ok) throw new Error(`Webhook returned ${res.status}`)
+    const address = email.trim().toLowerCase()
+    const result = await submitOrHandOff({
+      url: WEBHOOK_URL,
+      payload: {
+        email: address,
+        source: 'landing-page',
+        submittedAt: new Date().toISOString(),
+      },
+      subject: 'Send me the pack',
+      opener:
+        'Hi — I asked for the pack on your site but the form could not reach ' +
+        'your server. Sending it this way instead.',
+      fields: [['Email', address]],
+    })
+
+    if (result.ok) {
       setStatus('done')
-    } catch (err) {
-      setStatus('error')
-      setError('Something broke on our end. Try again in a moment.')
-      // Surfaced deliberately. This page argues against swallowing failures.
-      console.error('Lead capture failed:', err)
+    } else {
+      setStatus('handoff')
+      setHandOff(result)
     }
   }
 
   if (status === 'done') return <PostSignupOffer />
+
+  if (status === 'handoff' && handOff) {
+    return (
+      <div className="w-full rounded-lg border border-cx-accent bg-cx-surface p-6 text-left">
+        <p className="text-[17px] font-semibold text-cx-text">
+          The form could not reach our server.
+        </p>
+        <p className="mt-3 text-[15px] leading-relaxed text-cx-muted">
+          Given what this page is about, we are not going to pretend otherwise.
+          Your address is already in the message below — one click and it
+          reaches us anyway.
+        </p>
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+          <a
+            href={handOff.mailto}
+            className="rounded-lg bg-cx-accent px-6 py-3.5 text-center text-[16px] font-bold text-white transition hover:opacity-90"
+          >
+            Send it by email
+          </a>
+          <a
+            href={handOff.wa}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-lg border border-white/12 bg-cx-surface px-6 py-3.5 text-center text-[16px] font-semibold text-cx-text transition hover:border-white/25"
+          >
+            Or on WhatsApp
+          </a>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <form onSubmit={handleSubmit} noValidate className="w-full">
@@ -285,16 +307,14 @@ function PostSignupOffer() {
 
   useEffect(() => {
     let cancelled = false
-    fetch(SPOTS_URL)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!cancelled && d && typeof d.spots === 'number') setSpots(d.spots)
-      })
-      .catch(() => {
-        // Silent to the visitor, loud in the console. An unreachable count
-        // shouldn't break the page — but it shouldn't vanish either.
-        console.error('Could not fetch audit spots from', SPOTS_URL)
-      })
+    // Gives up after a few seconds rather than hanging. Silent to the visitor,
+    // loud in the console. An unreachable count shouldn't break the page — but
+    // it shouldn't vanish either.
+    fetchOrNull(SPOTS_URL).then((d) => {
+      if (cancelled) return
+      if (d && typeof d.spots === 'number') setSpots(d.spots)
+      else console.error('Could not fetch audit spots from', SPOTS_URL)
+    })
     return () => {
       cancelled = true
     }
