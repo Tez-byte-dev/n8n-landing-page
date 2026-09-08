@@ -18,7 +18,13 @@
       content="The error-handling stack I use in production. Free."
     />
     <meta property="og:image" content="/og.png" />
+    <meta property="og:url" content="https://automationarchitecthq.com/" />
     <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Was missing entirely. Without it Google has to guess which URL is the
+         real one, and /index.html 301s to / on Cloudflare Pages — which is
+         where the "Page with redirect" notice comes from. -->
+    <link rel="canonical" href="https://automationarchitecthq.com/" />
 
     <!-- Fonts. Poppins 800 for headings, Inter 400/600 for everything else.
          preconnect cuts the round-trip so there is no layout shift on load. -->
@@ -33,6 +39,37 @@
   </head>
   <body>
     <div id="root"></div>
+
+    <!-- ---------------------------------------------------------------------
+         Search Console: "Page indexed without content", 19 Aug 2026. The cause
+         is that this is a React app — the HTML a crawler receives first is an
+         empty <div id="root">. Google indexed the URL and found no words.
+
+         Below is the page summarised in its own words, in the first byte of
+         HTML. It must stay true to what the rendered page actually says. If
+         the offer changes, change this too. Prerendering at build time is the
+         real fix; this is the honest stopgap.
+    ---------------------------------------------------------------------- -->
+    <noscript>
+      <h1>Your n8n workflows are failing silently. Right now.</h1>
+      <p>
+        A workflow that stops does not announce itself. It just stops, and you
+        find out when a client asks why nothing arrived. This page gives away
+        the error-handling stack I use in production.
+      </p>
+      <h2>What is in the free pack</h2>
+      <ul>
+        <li>The importable error-handler workflow</li>
+        <li>Retry and idempotency patterns, so a repeat does not double-charge</li>
+        <li>Alerting that actually fires when something breaks</li>
+        <li>A one-page pre-flight checklist before you go live</li>
+      </ul>
+      <p>
+        Free, for agencies and freelancers running self-hosted n8n. Contact
+        <a href="mailto:hello@automationarchitecthq.com">hello@automationarchitecthq.com</a>.
+      </p>
+    </noscript>
+
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
