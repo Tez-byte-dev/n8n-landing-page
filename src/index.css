@@ -8,16 +8,18 @@
    Tailwind v4 turns each entry into a utility: --color-cx-bg -> bg-cx-bg.
 --------------------------------------------------------------------------- */
 @theme {
-  --color-cx-bg: #0b0f19;
-  --color-cx-surface: #111827;
-  --color-cx-text: #f8fafc;
-  --color-cx-muted: #94a3b8;
-  --color-cx-accent: #ff512f;
-  --color-cx-accent-end: #dd2476;
-  --color-cx-border: rgba(255, 255, 255, 0.09);
+  --color-cx-bg: #0d1a2b;
+  --color-cx-surface: #13243a;
+  --color-cx-text: #f4f6fa;
+  --color-cx-muted: #a3b1c6;
+  --color-cx-accent: #f4b000;
+  --color-cx-accent-end: #ff8a3d;
+  --color-cx-border: rgba(164, 190, 230, 0.16);
+  --color-aa-line: #2c4466;
+  --color-aa-teal: #3fd0b4;
 
-  --font-display: "Poppins", system-ui, sans-serif;
-  --font-ui: "Inter", system-ui, sans-serif;
+  --font-display: "Archivo", system-ui, sans-serif;
+  --font-ui: "IBM Plex Sans", system-ui, sans-serif;
 }
 
 @layer base {
@@ -40,7 +42,8 @@
   h2 {
     font-family: var(--font-display);
     font-weight: 800;
-    letter-spacing: -0.03em;
+    font-stretch: 118%;
+    letter-spacing: -0.01em;
   }
 
   :focus-visible {
@@ -71,11 +74,12 @@
   /* The full accent gradient. Large elements only — buttons, the H1 span,
      rules and bars. Never under 32px. */
   .cx-gradient {
-    background-image: linear-gradient(90deg, #ff512f 0%, #dd2476 100%);
+    background-image: linear-gradient(90deg, #f4b000 0%, #ff8a3d 100%);
+    color: #0d1a2b;
   }
 
   .cx-gradient-text {
-    background-image: linear-gradient(90deg, #ff512f 0%, #dd2476 100%);
+    background-image: linear-gradient(90deg, #f4b000 0%, #ff8a3d 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
