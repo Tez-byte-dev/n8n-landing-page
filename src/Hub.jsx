@@ -75,7 +75,17 @@ function ServiceList({ title, intro, items }) {
         {items.map(([name, line]) => (
           <li key={name} className="grid gap-1 py-5 sm:grid-cols-[minmax(0,15rem)_1fr] sm:gap-6">
             <span className="text-[17px] font-semibold text-cx-text">{name}</span>
-            <span className="text-[16px] leading-relaxed text-cx-muted">{line}</span>
+            <span className="text-[16px] leading-relaxed text-cx-muted">
+              {line}
+              <a
+                href={waLink(`Hi, I'd like a quote for: ${name}. My business/channel is: `)}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-2 block w-fit font-semibold text-cx-accent hover:underline"
+              >
+                Ask for a quote
+              </a>
+            </span>
           </li>
         ))}
       </ul>
