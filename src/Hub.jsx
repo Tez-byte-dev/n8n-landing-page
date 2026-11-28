@@ -16,16 +16,16 @@ const COMMUNITY_URL = ''
 const PIPELINE = ['Research', 'Script', 'Voice', 'Edit', 'Shorts', 'Posted']
 
 const CONTENT_SERVICES = [
-  ['Done-for-you faceless channel', 'We research, script, voice, edit and post your channel every week, then cut the Shorts.'],
-  ['Video production', 'One-off explainers, news and animated videos with real images, subtitles and sound design.'],
-  ['Shorts and repurposing', 'One long video becomes Shorts, TikToks, Facebook posts and an X thread, every week.'],
-  ['AI spokesperson', 'Your photo and your own voice become a presenter for ads, updates and courses.'],
+  ['Done-for-you faceless channel', 'We research, script, voice, edit and post your channel every week, then cut the Shorts.', 'From $750/month'],
+  ['Video production', 'One-off explainers, news and animated videos with real images, subtitles and sound design.', 'From $500 for a 60-second video'],
+  ['Shorts and repurposing', 'One long video becomes Shorts, TikToks, Facebook posts and an X thread, every week.', 'From $300/month (20 clips)'],
+  ['AI spokesperson', 'Your photo and your own voice become a presenter for ads, updates and courses.', 'From $150 per video'],
 ]
 const BUSINESS_SERVICES = [
-  ['AI automations', 'Workflows and chatbots that answer enquiries, follow up and keep records for you, around the clock.'],
-  ['Private command-centre app', 'One owner-only app for your numbers, tasks and team, on your phone.'],
-  ['Landing page and email funnel', 'A free-guide page, sign-up form, weekly newsletter and affiliate links, set up and running.'],
-  ['Research and strategy', 'Competitor breakdowns, niche picks and a content plan you can act on this month.'],
+  ['AI automations', 'Workflows and chatbots that answer enquiries, follow up and keep records for you, around the clock.', 'From $300 per workflow, plus $100/month care plan'],
+  ['Private command-centre app', 'One owner-only app for your numbers, tasks and team, on your phone.', 'From $1,500'],
+  ['Landing page and email funnel', 'A free-guide page, sign-up form, weekly newsletter and affiliate links, set up and running.', 'From $450'],
+  ['Research and strategy', 'Competitor breakdowns, niche picks and a content plan you can act on this month.', 'Channel audit from $99, strategy plan from $300'],
 ]
 const OWN_CHANNELS = [
   ['TEZ AI Pulse', 'Weekly AI news for your job, with a hype-or-reality verdict on every story.'],
@@ -72,11 +72,12 @@ function ServiceList({ title, intro, items }) {
       <h3 className="font-display text-[24px] font-extrabold [font-stretch:110%]">{title}</h3>
       <p className="mt-2 max-w-[46ch] text-[16px] text-cx-muted">{intro}</p>
       <ul className="mt-6 divide-y divide-cx-border border-y border-cx-border">
-        {items.map(([name, line]) => (
+        {items.map(([name, line, price]) => (
           <li key={name} className="grid gap-1 py-5 sm:grid-cols-[minmax(0,15rem)_1fr] sm:gap-6">
             <span className="text-[17px] font-semibold text-cx-text">{name}</span>
             <span className="text-[16px] leading-relaxed text-cx-muted">
               {line}
+              <span className="mt-2 block font-semibold text-cx-text">{price}</span>
               <a
                 href={waLink(`Hi, I'd like a quote for: ${name}. My business/channel is: `)}
                 target="_blank"
